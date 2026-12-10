@@ -14,11 +14,11 @@ COPY . .
 
 # Запускаем приложение не от root
 RUN useradd --create-home --shell /bin/bash appuser \
-    && mkdir -p /app/media \
+    && mkdir -p /app/media /app/staticfiles \
     && chown -R appuser:appuser /app
 
 USER appuser
 
 EXPOSE 8000
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]

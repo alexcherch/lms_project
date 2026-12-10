@@ -25,10 +25,15 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from .views import DocumentedTokenObtainPairView, DocumentedTokenRefreshView
+from .views import (
+    DocumentedTokenObtainPairView,
+    DocumentedTokenRefreshView,
+    health_check,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("health/", health_check, name="health"),
     path("api/", include("lms.urls")),
     path("api/users/", include("users.urls")),
     path(
