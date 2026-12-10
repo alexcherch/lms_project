@@ -209,7 +209,7 @@ jobs:
           export IMAGE_TAG="$IMAGE_TAG"
           docker compose -f docker-compose.prod.yml pull
           docker logout ghcr.io
-          docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate --noinput
+          docker compose -f docker-compose.prod.yml run --rm -T web python manage.py migrate --noinput </dev/null
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
           curl -fsS --retry 10 --retry-delay 3 http://127.0.0.1/health/
           docker image prune -f
