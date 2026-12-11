@@ -1,0 +1,36 @@
+# Git
+.git
+.gitignore
+
+# Секреты и локальное окружение
+.env
+.env.*
+.venv
+venv
+env
+
+# Python
+__pycache__
+*.py[cod]
+.mypy_cache
+.pytest_cache
+
+# IDE
+.idea
+.vscode
+
+# Артефакты тестов
+htmlcov
+.coverage
+coverage.txt
+
+# Локальная база, статика и пользовательские файлы
+db.sqlite3
+media
+staticfiles
+
+# Файлы, не нужные внутри образа
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore

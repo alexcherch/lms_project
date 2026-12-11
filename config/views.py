@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from drf_spectacular.utils import extend_schema
 from rest_framework_simplejwt.serializers import (
     TokenObtainPairSerializer,
@@ -6,6 +7,11 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .schema import UNAUTHORIZED, VALIDATION_ERROR
+
+
+def health_check(request):
+    """Проверка живости приложения для Docker и CI/CD."""
+    return JsonResponse({"status": "ok"})
 
 
 class DocumentedTokenObtainPairView(TokenObtainPairView):
