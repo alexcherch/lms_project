@@ -25,11 +25,14 @@ API системы обучения на Django REST Framework: курсы, ур
 
 2. Заполните `SECRET_KEY` и `STRIPE_SECRET_KEY`. Для dev-режима оставьте `DEBUG=True`.
 
-3. Запустите сервисы:
+3. Запустите все сервисы одной командой:
 
    ```bash
    docker compose up --build -d
    ```
+
+   Команда поднимает `db`, `redis`, `web` (Gunicorn), `celery-worker`, `celery-beat` и `nginx`.
+   Наружу опубликован только Nginx на порту `8080`, база и Redis доступны лишь внутри сети Compose.
 
 4. Создайте администратора и загрузите группу модераторов:
 
@@ -42,12 +45,13 @@ API системы обучения на Django REST Framework: курсы, ур
 
    | Адрес | Назначение |
    |---|---|
-   | http://localhost:8000/api/docs/ | Swagger UI |
-   | http://localhost:8000/api/redoc/ | ReDoc |
-   | http://localhost:8000/admin/ | Админка Django |
-   | http://localhost:8000/health/ | Healthcheck |
+   | http://localhost:8080/api/docs/ | Swagger UI |
+   | http://localhost:8080/api/redoc/ | ReDoc |
+   | http://localhost:8080/admin/ | Админка Django |
+   | http://localhost:8080/health/ | Healthcheck |
 
-В dev-compose приложение запускается через `runserver`, наружу опубликован только `web:8000`.
+Dev-стек повторяет production: `web` работает под Gunicorn, статику и media раздаёт Nginx,
+миграции и `collectstatic` выполняются при старте контейнера.
 
 ### Запуск без Docker
 
@@ -223,11 +227,17 @@ docker compose -f docker-compose.prod.yml up -d --remove-orphans
 
 ## CI/CD
 
-Файл workflow: `.github/workflows/ci-cd.yml`.
+Workflow разделены на два файла:
 
-- Запускается на каждый `push`, на PR в `main` и вручную (`workflow_dispatch`).
-- На push любой ветки выполняются `test`, `lint` и `build` без публикации образа.
-- Публикация в GHCR и деплой — только для `main`.
+- `.github/workflows/ci.yml` — `test → lint → build`, запускается на PR в `main`/`develop`, на push в остальные ветки и вручную.
+- `.github/workflows/cd.yml` — полный pipeline `test → lint → build → deploy`, запускается на push в `main`/`develop` и вручную.
+
+Как это работает:
+
+- На PR выполняются только `test`, `lint` и `build` (сборка Docker-образа без публикации) — деплой в PR не запускается и не отображается как пропущенный.
+- На push в `main` или `develop` запускается CD: те же тесты и линт, затем сборка и публикация образа в GHCR, затем деплой на сервер.
+- Если тесты или линт падают, образ не публикуется и деплой не запускается.
+- Деплой можно запустить вручную: **Actions → CD → Run workflow** (для `main` или `develop`).
 - Production-деплой защищён окружением GitHub `production`.
 
 ## Переменные окружения
@@ -266,7 +276,8 @@ docker compose -f docker-compose.prod.yml down
 
 ```text
 .
-├── .github/workflows/ci-cd.yml   # CI/CD
+├── .github/workflows/ci.yml      # CI: тесты, линт, сборка
+├── .github/workflows/cd.yml      # CD: деплой на сервер
 ├── config/                       # настройки, URL, Celery, healthcheck
 ├── deploy/
 │   ├── nginx.conf                # reverse proxy и статика
